@@ -39,7 +39,7 @@ function App() {
     sendMessage,
   } = useRagChat();
 
-  const [viewMode, setViewMode] = useState<ViewMode>("documents");
+  const [viewMode, setViewMode] = useState<ViewMode>("home");
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
   /** 로그인 창 위에 보여줄 안내 */
   const [authNotice, setAuthNotice] = useState<string | null>(null);
