@@ -92,7 +92,7 @@ export function useRagChat(groupId?: string) {
         .then((docs) => {
           const withRoom = docs.filter((d) => d.roomId);
           // 업로드 중인 임시 항목은 서버 목록에 없으므로 남겨 둔다
-          setDocuments((prev) => [...withRoom, ...prev.filter((d) => d.id.startsWith("tmp-"))]);
+          setDocuments((prev) => [...prev.filter((d) => d.id.startsWith("tmp-")), ...withRoom]);
           setActiveDocId((cur) =>
             cur && (cur.startsWith("tmp-") || withRoom.some((d) => d.id === cur))
               ? cur
@@ -154,9 +154,10 @@ export function useRagChat(groupId?: string) {
     (files: FileList | File[]) => {
       for (const file of Array.from(files)) {
         const tempId = `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        // 서버 목록과 같이 최신순 — 새 파일은 맨 위에
         setDocuments((prev) => [
-          ...prev,
           { id: tempId, name: file.name, sizeBytes: file.size, pageCount: 0, status: "parsing", chunkCount: 0 },
+          ...prev,
         ]);
         setActiveDocId((cur) => cur ?? tempId);
 

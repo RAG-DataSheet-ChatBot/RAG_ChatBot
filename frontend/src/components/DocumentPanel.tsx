@@ -64,6 +64,9 @@ export function DocumentPanel({
   onRename,
 }: DocumentPanelProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
+  /** 삭제 확인을 기다리는 문서 */
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const confirmDoc = documents.find((d) => d.id === confirmId);
   const favorites = documents.filter((d) => d.favorite);
   const visible = filter === "favorites" ? favorites : documents;
   const tabs: { key: DocFilter; label: string; count: number }[] = [
@@ -165,7 +168,7 @@ export function DocumentPanel({
                     hidden={doc.canDelete === false}
                     onClick={(e) => {
                       e.stopPropagation();
-                      onRemove(doc.id);
+                      setConfirmId(doc.id);
                     }}
                     className="rounded-lg p-1 text-ink-300 opacity-0 transition-opacity hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
                     aria-label="문서 삭제"
@@ -179,6 +182,48 @@ export function DocumentPanel({
         </ul>
       </div>
 
+      {confirmDoc && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 px-4"
+          onClick={() => setConfirmId(null)}
+          onKeyDown={(e) => e.key === "Escape" && setConfirmId(null)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-doc-title"
+            aria-describedby="delete-doc-desc"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+          >
+            <h2 id="delete-doc-title" className="text-base font-bold text-ink-900">
+              문서를 삭제할까요?
+            </h2>
+            <p className="mt-2 break-all text-sm font-medium text-ink-700">{confirmDoc.alias || confirmDoc.name}</p>
+            <p id="delete-doc-desc" className="mt-1 text-xs text-ink-500">
+              PDF와 이 문서의 대화 내용이 모두 지워지고 되돌릴 수 없습니다.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                autoFocus
+                onClick={() => setConfirmId(null)}
+                className="rounded-full border border-ink-200 px-4 py-2 text-sm font-medium text-ink-600 hover:border-ink-300"
+              >
+                취소
+              </button>
+              <button
+                onClick={() => {
+                  onRemove(confirmDoc.id);
+                  setConfirmId(null);
+                }}
+                className="rounded-full bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600"
+              >
+                삭제
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </aside>
   );
 }
